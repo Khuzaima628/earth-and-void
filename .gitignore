@@ -1,0 +1,17 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Vercel CLI local link
+.vercel/
+
+# Env files (none today; keep it that way)
+.env
+.env.*
+
+# Unused source/reference media (kept locally, not published).
+# The site only uses assets/ — this misspelled folder is not referenced anywhere.
+assests/

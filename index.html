@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EVENT HORIZON — Observatory · Project P2</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#020206" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Space+Grotesk:wght@300;400;500;600&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="is-loading">
+  <!-- Minimal Static Film Grain -->
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Minimal Dynamic Observatory Cursor -->
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <span class="cursor-ring"></span>
+    <span class="cursor-dot"></span>
+    <span class="cursor-tag" id="cursorTag">LIGHT</span>
+  </div>
+
+  <!-- Cinematic Boot Preloader -->
+  <div class="boot" id="boot" aria-hidden="true">
+    <div class="boot-core">
+      <div class="boot-ring"></div>
+      <div class="boot-pct" id="bootPct">00</div>
+      <div class="boot-sub">INITIALIZING OBSERVATORY · SOL-III</div>
+    </div>
+  </div>
+
+  <!-- Ultra-Minimal Floating Header + Chapter Quick-Jump + Progress Hairline -->
+  <header class="hud-top">
+    <span class="global-bar" id="globalBar" aria-hidden="true"></span>
+    <a href="#hero" class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>HORIZON<span class="brand-dim">.01</span></span>
+    </a>
+
+    <nav class="hud-chapters" id="hudChapters" aria-label="Jump to chapter">
+      <a href="#hero" data-ch="0" class="is-active">01</a>
+      <a href="#terminator" data-ch="1">02</a>
+      <a href="#blackHole" data-ch="2">03</a>
+      <a href="#solarSystem" data-ch="3">04</a>
+      <a href="#saturnParallax" data-ch="4">05</a>
+      <a href="#cosmicScale" data-ch="5">06</a>
+      <a href="#resonance" data-ch="6">07</a>
+    </nav>
+
+    <div class="hud-actions">
+      <button type="button" class="hud-btn" id="nodesBtn" aria-pressed="true" title="Toggle observatory target nodes (N)">
+        <span>NODES</span>
+      </button>
+      <button type="button" class="hud-btn" id="soundBtn" aria-pressed="false" title="Toggle ambient harmonic drone (M)">
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="soundLabel">AUDIO</span>
+      </button>
+      <button type="button" class="hud-btn hud-btn-icon" id="fsBtn" aria-pressed="false" title="Fullscreen (F)" aria-label="Toggle fullscreen">
+        <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
+          <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- ============================================================
+         SECTION 01 — EVENT HORIZON
+         Volumetric GLSL Nebula & Moonlight Shader + Living Hand Beam +
+         Constellation Canvas + Seamless Violet-Gold Eye + Hotspots
+         (Magnetic Einstein-Ring Hold-to-Warp saved for Black Hole chapter!)
+         ============================================================ -->
+    <section class="hero" id="hero" aria-label="Event Horizon interactive WebGL hero">
+      <!-- Graceful Fallback Base Image (hidden once WebGL binds cleanly) -->
+      <img
+        src="assets/hero-cosmos-master.jpg"
+        alt="Classical faceless marble bust wrapped in a coiled black serpent, shattered chest opening into a violet black hole, floating glowing silhouette above the hand, celestial codex, and overhead accretion vortex"
+        class="hero-fallback"
+        id="heroFallback"
+        draggable="false"
+      />
+
+      <!-- Live Custom GLSL Volumetric Cosmos / Swirl / Dynamic Moonlight Canvas -->
+      <canvas class="gl-canvas" id="glCanvas" aria-hidden="true"></canvas>
+
+      <!-- Live Constellation Mesh, Hand Beam Motes & Vortex Accretion Dust Canvas -->
+      <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
+
+      <!-- Soft Atmospheric Neo-Noir Edge Vignette -->
+      <div class="hero-vignette" aria-hidden="true"></div>
+
+      <!-- 4 Razor-Thin Telescope Viewfinder Corner Brackets -->
+      <div class="viewfinder" aria-hidden="true">
+        <span class="vf tl"></span>
+        <span class="vf tr"></span>
+        <span class="vf bl"></span>
+        <span class="vf br"></span>
+      </div>
+
+      <!-- Seamless Luminous Chest Eye (zero brown rim — pure violet/obsidian/champagne-gold!) -->
+      <div class="eye-anchor" id="eyeAnchor" aria-hidden="true">
+        <div class="eye-aura" id="eyeAura"></div>
+        <div class="eye-socket" id="eyeSocket">
+          <div class="eye-iris" id="eyeIris">
+            <span class="eye-slit" id="eyeSlit"></span>
+            <span class="eye-spec"></span>
+          </div>
+          <div class="eye-lid lid-t"></div>
+          <div class="eye-lid lid-b"></div>
+        </div>
+      </div>
+
+      <!-- Dynamic Hairline Leader Connector from 01 · CORE hotspot to Eye Rim -->
+      <svg class="leader-svg" id="leaderSvg" aria-hidden="true">
+        <polyline id="coreLeader" fill="none" stroke="rgba(214,204,255,0.42)" stroke-width="1" points=""/>
+      </svg>
+
+      <!-- Interactive Celestial Target Hotspots (projected in exact image-space UV) -->
+      <div class="hotspots" id="hotspots" aria-label="Celestial points of interest">
+        <button type="button" class="hs" data-id="singularity" aria-label="Inspect Singularity Core">
+          <span class="hs-pulse"></span>
+          <span class="hs-dot"></span>
+          <span class="hs-label">01 · CORE</span>
+        </button>
+
+        <button type="button" class="hs" data-id="silhouette" aria-label="Inspect Horizon Witness">
+          <span class="hs-pulse"></span>
+          <span class="hs-dot"></span>
+          <span class="hs-label">02 · WITNESS</span>
+        </button>
+
+        <button type="button" class="hs" data-id="codex" aria-label="Inspect Orbital Codex">
+          <span class="hs-pulse"></span>
+          <span class="hs-dot"></span>
+          <span class="hs-label">03 · CODEX</span>
+        </button>
+
+        <button type="button" class="hs" data-id="accretion" aria-label="Inspect Accretion Halo">
+          <span class="hs-pulse"></span>
+          <span class="hs-dot"></span>
+          <span class="hs-label">04 · HALO</span>
+        </button>
+      </div>
+
+      <!-- Frosted Neo-Noir Glass Telemetry Card -->
+      <aside class="lore-card" id="loreCard" role="dialog" aria-live="polite" aria-hidden="true">
+        <div class="lore-head">
+          <span class="lore-idx" id="loreIdx">01 / 04</span>
+          <button type="button" class="lore-close" id="loreClose" aria-label="Close telemetry card">✕</button>
+        </div>
+        <h3 class="lore-title" id="loreTitle">Singularity Core</h3>
+        <div class="lore-stat" id="loreStat">M ≈ 4.3 × 10⁶ M☉ · rₛ 12M KM</div>
+        <p class="lore-body" id="loreBody"></p>
+        <div class="lore-foot">
+          <span id="loreCoord">UV 0.529 · 0.720</span>
+          <span class="lore-link-hint">ESC TO RELEASE</span>
+        </div>
+      </aside>
+
+      <!-- Bottom-Left Monumental Asymmetric Brutalist Type -->
+      <div class="hero-type" id="heroType">
+        <div class="type-kicker">
+          <span class="k-bar"></span>
+          <span>DEEP SPACE &amp; EARTH · OBSERVATORY FOLIO</span>
+        </div>
+        <h1 class="type-title" id="heroTitle" aria-label="Event Horizon">
+          <span class="t-row"><span class="t-solid" data-split="hero">EVENT</span></span>
+          <span class="t-row"><span class="t-hollow" data-split="hero" data-text="HORIZON">HORIZON</span></span>
+        </h1>
+        <p class="type-lead">
+          Where Earth's pale blue horizon dissolves into obsidian silence. Sweep to cast starlight — click anywhere to ripple the cosmos.
+        </p>
+      </div>
+
+      <!-- Subtle Bottom-Center Observatory Status Pill -->
+      <div class="hud-pill" id="statusPill" aria-live="polite">
+        <i class="pill-dot"></i>
+        <span id="statusPillText">MOVE TO ILLUMINATE · CLICK TO PULSE</span>
+      </div>
+
+      <!-- Bottom-Right Magnetic Circular Portal CTA + Micro Telemetry -->
+      <div class="hero-cta-cluster">
+        <a href="#terminator" class="mag-cta" id="magCta" aria-label="Enter Chapter 02 Solar Terminator">
+          <span class="mag-cta-ring"></span>
+          <span class="mag-cta-text">
+            <strong>ENTER</strong>
+            <small>02 · EARTH</small>
+          </span>
+          <span class="mag-cta-arrow" aria-hidden="true">↓</span>
+        </a>
+        <div class="micro-readout" aria-hidden="true">
+          <span id="readRa">RA 17:45</span>
+          <span class="m-sep">/</span>
+          <span id="readFlux">FLUX 1.00</span>
+          <span class="m-sep">/</span>
+          <span id="readNodes">4 LOCKS</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 02 — SOLAR TERMINATOR (Orbital Day/Night Instrument)
+         Brand-new asymmetric deck: sticky 120fps Earth terminator canvas +
+         rotating SVG azimuth dial + ISS beacon + clickable city timeline!
+         ============================================================ -->
+    <section class="term-section" id="terminator" aria-label="Solar Terminator interactive orbital instrument">
+      <div class="term-pin" id="termPin">
+        <!-- Reactive color-temperature nebula wash (gold night -> violet twilight -> cyan day) -->
+        <div class="term-atmo" aria-hidden="true"></div>
+
+        <!-- Subtle top/bottom border registration lines -->
+        <div class="term-frame-lines" aria-hidden="true">
+          <span class="tf-line tf-top"></span>
+          <span class="tf-line tf-bot"></span>
+        </div>
+
+        <!-- Left Telemetry & Editorial Deck -->
+        <div class="term-left">
+          <div class="term-kicker">
+            <span class="t-bar"></span>
+            <span>02 · SOL-III / ORBITAL INSTRUMENT</span>
+          </div>
+
+          <h2 class="term-title" id="termTitle" aria-label="Solar Terminator">
+            <span class="tt-solid" data-split="term">SOLAR</span>
+            <span class="tt-hollow" data-split="term">TERMINATOR</span>
+          </h2>
+
+          <div class="term-clock-row">
+            <div class="term-metric">
+              <span class="tm-k">SOLAR TIME</span>
+              <span class="tm-v" id="termUtc">00:48 UTC</span>
+            </div>
+            <div class="term-metric">
+              <span class="tm-k">MERIDIAN</span>
+              <span class="tm-v" id="termMeridian">012° E</span>
+            </div>
+            <div class="term-metric">
+              <span class="tm-k">SUN ANGLE</span>
+              <span class="tm-v tm-accent" id="termAngle">−38°</span>
+            </div>
+          </div>
+
+          <!-- Active Region Glass Telemetry Card -->
+          <article class="term-card" aria-live="polite">
+            <div class="tc-top">
+              <span class="tc-phase" id="termPhase">NIGHTSIDE</span>
+              <span class="tc-temp" id="termCityTemp">−2° C</span>
+            </div>
+            <h3 class="tc-city" id="termCityName">Europe &amp; Mediterranean</h3>
+            <div class="tc-coord" id="termCityCoord">48.8° N · 012.4° E</div>
+            <p class="tc-desc" id="termCityDesc">
+              Millions of amber city filaments weave across the dark continent beneath thin moonlit cloud strata — hours before the first blue edge of dawn.
+            </p>
+          </article>
+
+          <!-- Live Day / Night Terminator Balance Meter -->
+          <div class="term-ratio" aria-label="Nightside and daylight share">
+            <div class="tr-labels">
+              <span>NIGHTSIDE <strong id="termNightPct">83%</strong></span>
+              <span>DAYLIGHT <strong id="termDayPct">17%</strong></span>
+            </div>
+            <div class="tr-track">
+              <span class="tr-night" id="termNightBar"></span>
+              <span class="tr-day" id="termDayBar"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Seamless Earth Globe + Rotating Orbital Azimuth Dial -->
+        <div class="term-stage">
+          <div class="term-globe-box">
+            <!-- Hidden source video for 1-pass RAM decode (or live fallback) -->
+            <video
+              id="termVideo"
+              class="term-video-src"
+              src="assets/earth-terminator.mp4"
+              muted
+              playsinline
+              preload="metadata"
+              aria-hidden="true"
+            ></video>
+
+            <!-- Light-blended pure-black Earth canvas merges invisibly into #020206 -->
+            <canvas id="termCanvas" class="term-canvas" aria-hidden="true"></canvas>
+
+            <!-- Rotating SVG Orbital Azimuth Dial -->
+            <div class="term-dial" aria-hidden="true">
+              <svg class="term-dial-svg" id="termDialRing" viewBox="0 0 500 500">
+                <circle cx="250" cy="250" r="228" fill="none" stroke="rgba(244,241,234,0.14)" stroke-width="0.9"/>
+                <circle cx="250" cy="250" r="218" fill="none" stroke="rgba(244,241,234,0.22)" stroke-width="0.8" stroke-dasharray="2 10"/>
+                <circle cx="250" cy="250" r="240" fill="none" stroke="rgba(134,216,240,0.14)" stroke-width="0.6" stroke-dasharray="44 120"/>
+                <path d="M250 10v16M250 474v16M10 250h16M474 250h16" stroke="rgba(244,241,234,0.45)" stroke-width="1.2"/>
+                <text x="250" y="42" text-anchor="middle" fill="rgba(244,241,234,0.5)" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="3">N · 000°</text>
+                <text x="250" y="465" text-anchor="middle" fill="rgba(244,241,234,0.5)" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="3">S · 180°</text>
+              </svg>
+
+              <!-- Inclined ISS Orbital Ellipse -->
+              <svg class="term-orbit-svg" viewBox="0 0 500 500">
+                <ellipse cx="250" cy="250" rx="200" ry="90" transform="rotate(-18 250 250)" fill="none" stroke="rgba(214,204,255,0.2)" stroke-width="0.8" stroke-dasharray="4 6"/>
+              </svg>
+
+              <!-- Live Sun-Vector Beacon orbiting dial perimeter -->
+              <span class="term-sun-marker" id="termSunMarker">
+                <i></i>
+                <small>SOL</small>
+              </span>
+
+              <!-- Live ISS Telemetry Beacon -->
+              <span class="term-iss-dot" id="termIssDot">
+                <i></i>
+                <small>ISS · 408 KM</small>
+              </span>
+            </div>
+
+            <!-- Tiny decode progress indicator -->
+            <div class="term-load-badge" id="termLoadBadge" aria-hidden="true">
+              <i class="pill-dot"></i>
+              <span>INDEXING ORBIT…</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Interactive Horizontal Orbital Timeline Bar -->
+        <div class="term-bottom">
+          <button type="button" class="term-play-btn" id="termPlayBtn" aria-pressed="false" title="Toggle continuous Earth rotation">
+            <span class="tp-icon" aria-hidden="true"></span>
+            <span id="termPlayLabel">AUTO-ORBIT</span>
+          </button>
+
+          <div
+            class="term-timeline"
+            id="termTimeline"
+            role="slider"
+            tabindex="0"
+            aria-label="Drag orbital terminator timeline"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="4"
+          >
+            <div class="tl-ticks" aria-hidden="true"></div>
+            <div class="tl-rail">
+              <span class="tl-fill" id="termTlFill"></span>
+              <span class="tl-thumb" id="termTlThumb"></span>
+            </div>
+            <div class="tl-stops">
+              <button type="button" class="term-stop is-active" data-stop-idx="0" style="left: 6%">EUROPE</button>
+              <button type="button" class="term-stop" data-stop-idx="1" style="left: 27%">CAIRO</button>
+              <button type="button" class="term-stop" data-stop-idx="2" style="left: 46%">ARABIA</button>
+              <button type="button" class="term-stop" data-stop-idx="3" style="left: 68%">INDIA</button>
+              <button type="button" class="term-stop" data-stop-idx="4" style="left: 91%">SE ASIA</button>
+            </div>
+          </div>
+
+          <a href="#blackHole" class="term-next-link">
+            <span>03 · BLACK HOLE</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 03 — BLACK HOLE (PURE PROCEDURAL GARGANTUA GLSL)
+         Zero video jumps / zero auto-zoom! Real-time WebGL Kerr black hole
+         with lensed arches, Doppler plasma disk, gravity-well grid &
+         fully magnetic top headline!
+         ============================================================ -->
+    <section class="bh-section" id="blackHole" aria-label="Black Hole interactive magnetic gravitational lensing chapter">
+      <canvas class="bh-gl-canvas" id="bhGlCanvas" aria-hidden="true"></canvas>
+      <!-- Live Spiral Accretion & Curved Spacetime Gravity-Well Grid Canvas -->
+      <canvas class="bh-fx-canvas" id="bhFxCanvas" aria-hidden="true"></canvas>
+
+      <!-- Live Precision Measurement Callout Ticks (scale dynamically with SIZE slider!) -->
+      <svg class="bh-guides" id="bhGuides" aria-hidden="true">
+        <circle id="bhGuideEh" fill="none" stroke="rgba(255,169,77,0.34)" stroke-width="1" stroke-dasharray="3 5"/>
+        <circle id="bhGuidePhoton" fill="none" stroke="rgba(111,214,255,0.28)" stroke-width="1"/>
+        <circle id="bhGuideIsco" fill="none" stroke="rgba(244,241,234,0.12)" stroke-width="0.9" stroke-dasharray="2 8"/>
+        <line id="bhLineEh" stroke="rgba(255,169,77,0.48)" stroke-width="1"/>
+        <line id="bhLinePhoton" stroke="rgba(111,214,255,0.45)" stroke-width="1"/>
+        <text id="bhLblEh" fill="#ffd399" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="2">EVENT HORIZON · 1.0 rₛ</text>
+        <text id="bhLblPhoton" fill="#9ce6ff" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="2">PHOTON SPHERE · 1.5 rₛ</text>
+      </svg>
+
+      <!-- TOP ANCHORED FULLY MAGNETIC TYPOGRAPHY -->
+      <div class="bh-top-stage">
+        <div class="bh-kicker">
+          <span class="bh-k-line amber"></span>
+          <span>03 · SINGULARITY / SGR A*</span>
+          <span class="bh-k-line cyan"></span>
+        </div>
+        <h2 class="bh-title" id="bhMagneticTitle" aria-label="BLACK HOLE">BLACK HOLE</h2>
+        <p class="bh-sub">
+          Move through the top letters to pull them off orbit — tune Size &amp; Spin below, or hold to cross the horizon.
+        </p>
+      </div>
+
+      <!-- BOTTOM RELATIVISTIC HUD BAR -->
+      <div class="bh-bottom">
+        <div class="bh-stats">
+          <div class="bh-stat">
+            <span>MASS</span>
+            <strong id="bhShadowRad">4.3M M☉</strong>
+          </div>
+          <div class="bh-stat">
+            <span>PHOTON</span>
+            <strong id="bhPhotonVal">1.24 rₛ</strong>
+          </div>
+          <div class="bh-stat bh-stat-hot">
+            <span>DILATION</span>
+            <strong id="bhTimeRatio">1 : 1.87</strong>
+          </div>
+          <div class="bh-stat">
+            <span>EARTH Δt</span>
+            <strong id="bhEarthClock">+0.0 M</strong>
+          </div>
+        </div>
+
+        <div class="bh-pill" id="bhPill" aria-live="polite">
+          <i class="bh-pill-dot"></i>
+          <span id="bhPillText">HOLD ANYWHERE TO CROSS HORIZON</span>
+        </div>
+
+        <div class="bh-right-controls">
+          <label class="bh-spin-ctrl" for="bhSizeSlider">
+            <span>SIZE <strong id="bhSizeVal">1.00×</strong></span>
+            <input type="range" id="bhSizeSlider" min="65" max="145" value="100" />
+          </label>
+          <label class="bh-spin-ctrl" for="bhSpinSlider">
+            <span>SPIN a* <strong id="bhSpinVal">0.62</strong></span>
+            <input type="range" id="bhSpinSlider" min="0" max="99" value="62" />
+          </label>
+          <a href="#solarSystem" class="bh-next">04 · SOLAR SYSTEM ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 04 — SOLAR SYSTEM (Interactive Heliocentric Orrery)
+         Sun + all 8 planets + Asteroid Belt + Saturn Rings + Earth Moon!
+         Click ANY moving body (or bottom quick pill) to open its frosted
+         Neo-Noir glass detail card just like the Golden Eye in Section 01!
+         ============================================================ -->
+    <section class="ss-section" id="solarSystem" aria-label="Interactive 3D-perspective Solar System orrery">
+      <canvas class="ss-canvas" id="ssCanvas" aria-label="Click any planet or the Sun to inspect details"></canvas>
+
+      <!-- Top-Left Minimal Heading -->
+      <div class="ss-head">
+        <div class="ss-kicker">
+          <span class="ss-bar"></span>
+          <span>04 · HELIOCENTRIC / SOL-SYSTEM</span>
+        </div>
+        <h2 class="ss-title">
+          <span class="st-solid">SOLAR</span>
+          <span class="st-hollow">SYSTEM</span>
+        </h2>
+        <p class="ss-sub">Click any orbiting planet or the Sun to lock tracking &amp; open its telemetry card.</p>
+      </div>
+
+      <!-- Frosted Neo-Noir Glass Detail Card (mirrors Section 01 Golden Eye card!) -->
+      <aside class="ss-card" id="ssCard" role="dialog" aria-live="polite" aria-hidden="true">
+        <div class="sc-top">
+          <div class="sc-id-row">
+            <span class="sc-swatch" id="ssCardSwatch" aria-hidden="true"></span>
+            <span class="sc-idx" id="ssCardIdx">03 / 08</span>
+          </div>
+          <button type="button" class="sc-close" id="ssCardClose" aria-label="Close planet detail card">✕</button>
+        </div>
+
+        <h3 class="sc-title" id="ssCardTitle">Earth</h3>
+        <div class="sc-sub" id="ssCardSub">1.00 AU · 365.25 DAYS · 29.8 KM/S</div>
+        <p class="sc-body" id="ssCardBody"></p>
+
+        <div class="sc-specs">
+          <div class="sc-spec"><span>DIAMETER</span><strong id="ssSpecDiam">—</strong></div>
+          <div class="sc-spec"><span>TEMP</span><strong id="ssSpecTemp">—</strong></div>
+          <div class="sc-spec"><span>MOONS</span><strong id="ssSpecMoons">—</strong></div>
+          <div class="sc-spec"><span>DAY</span><strong id="ssSpecDay">—</strong></div>
+        </div>
+
+        <div class="sc-nav">
+          <button type="button" class="sc-nav-btn" id="ssPrev">← PREV</button>
+          <span class="sc-esc">ESC TO RELEASE</span>
+          <button type="button" class="sc-nav-btn" id="ssNext">NEXT →</button>
+        </div>
+      </aside>
+
+      <!-- Bottom Interactive Planet Bar & Controls -->
+      <div class="ss-bottom">
+        <div class="ss-ctrl-left">
+          <button type="button" class="ss-btn" id="ssPlayBtn" aria-pressed="true">
+            <span class="ss-play-ico" aria-hidden="true"></span>
+            <span id="ssPlayLabel">PAUSE</span>
+          </button>
+          <label class="ss-speed" for="ssSpeedSlider">
+            <span>SPEED <strong id="ssSpeedVal">1.0×</strong></span>
+            <input type="range" id="ssSpeedSlider" min="2" max="40" value="10" />
+          </label>
+        </div>
+
+        <div class="ss-pills" id="ssPills" role="tablist" aria-label="Select solar system body"></div>
+
+        <div class="ss-ctrl-right">
+          <div class="ss-zoom-group" role="group" aria-label="Zoom controls">
+            <button type="button" class="ss-z-btn" id="ssZoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+            <button type="button" class="ss-z-val" id="ssZoomReset" title="Reset zoom (Ctrl+Scroll also zooms)">1.0×</button>
+            <button type="button" class="ss-z-btn" id="ssZoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+          </div>
+          <div class="ss-tilt-group" role="group" aria-label="Orbit view angle">
+            <button type="button" class="ss-tilt-btn is-active" id="ssTilt3d">3D</button>
+            <button type="button" class="ss-tilt-btn" id="ssTiltTop">TOP</button>
+          </div>
+          <a href="#saturnParallax" class="ss-next-link">05 · SATURN ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 05 — DEEP SPACE ATLAS (4-PLATE STACKED 3D PARALLAX)
+         Long 480vh sticky scroll journey: each new generated 16:9 space
+         world rises smoothly right UP OVER the previous world!
+         ============================================================ -->
+    <section class="dp-section" id="saturnParallax" aria-label="Deep Space Atlas 4-plate stacked scroll parallax">
+      <div class="dp-pin" id="dpPin">
+        <!-- Plate 01: Saturn & Rings -->
+        <div class="dp-plate dp-plate-0" id="dpPlate0">
+          <img id="dpImg0" class="dp-img" src="assets/space-plate-saturn.jpg" alt="Saturn and golden crystalline rings with foreground ice boulders" decoding="async" draggable="false" />
+          <div class="dp-scrim" aria-hidden="true"></div>
+          <div class="dp-word" id="dpWord0" aria-hidden="true">SATURN</div>
+          <article class="dp-card">
+            <span class="dp-tag">PLATE 01 / 04 · 9.58 AU</span>
+            <h3>Ice <em>Cathedrals</em></h3>
+            <p>Golden raking light glides across crystalline rings and the 4,800 km obsidian gulf of the Cassini Division — billions of frozen shards spanning 282,000 kilometers yet ten meters thin.</p>
+          </article>
+        </div>
+
+        <!-- Plate 02: JWST Nebula Pillars (glides UP over Saturn!) -->
+        <div class="dp-plate dp-plate-1" id="dpPlate1">
+          <img id="dpImg1" class="dp-img" src="assets/space-plate-nebula.jpg" alt="Towering deep-space nebula pillars glowing in indigo, violet, and champagne starlight" decoding="async" draggable="false" />
+          <div class="dp-scrim" aria-hidden="true"></div>
+          <div class="dp-word dp-word-violet" id="dpWord1" aria-hidden="true">NEBULA</div>
+          <article class="dp-card dp-card-right">
+            <span class="dp-tag">PLATE 02 / 04 · 6,500 LY</span>
+            <h3>Stellar <em>Nursery</em></h3>
+            <p>Colossal columns of interstellar hydrogen and obsidian dust sculpted by ultraviolet winds — silently collapsing inward over millions of years to ignite newborn stars.</p>
+          </article>
+        </div>
+
+        <!-- Plate 03: Total Solar Eclipse Over Earth Limb (glides UP over Nebula!) -->
+        <div class="dp-plate dp-plate-2" id="dpPlate2">
+          <img id="dpImg2" class="dp-img" src="assets/space-plate-eclipse.jpg" alt="Total solar eclipse diamond-ring corona rising over Earth's curved icy cyan horizon" decoding="async" draggable="false" />
+          <div class="dp-scrim" aria-hidden="true"></div>
+          <div class="dp-word dp-word-cyan" id="dpWord2" aria-hidden="true">ECLIPSE</div>
+          <article class="dp-card">
+            <span class="dp-tag">PLATE 03 / 04 · 1.00 AU</span>
+            <h3>Orbital <em>Totality</em></h3>
+            <p>A cosmic coincidence unique to our era: the Moon hangs four hundred times closer and four hundred times smaller than the Sun, slicing a diamond corona straight across Earth's cyan limb.</p>
+          </article>
+        </div>
+
+        <!-- Plate 04: Deep-Field Spiral Galaxy (glides UP over Eclipse!) -->
+        <div class="dp-plate dp-plate-3" id="dpPlate3">
+          <img id="dpImg3" class="dp-img" src="assets/space-plate-galaxy.jpg" alt="Sweeping tilted spiral galaxy with warm champagne core and silver-blue arms" decoding="async" draggable="false" />
+          <div class="dp-scrim" aria-hidden="true"></div>
+          <div class="dp-word dp-word-silver" id="dpWord3" aria-hidden="true">GALAXY</div>
+          <article class="dp-card dp-card-right">
+            <span class="dp-tag">PLATE 04 / 04 · 105,700 LY</span>
+            <h3>Island <em>Universe</em></h3>
+            <p>Hundreds of billions of suns locked around a quiet central black hole — spinning outward in delicate silver-blue dust arms across an ocean older than memory.</p>
+          </article>
+        </div>
+
+        <!-- Foreground Velocity-Reactive Star Dust Canvas -->
+        <canvas class="dp-fg-canvas" id="dpFgCanvas" aria-hidden="true"></canvas>
+
+        <!-- Minimal Top Chapter Label -->
+        <div class="dp-top">
+          <span class="dp-bar"></span>
+          <span>05 · DEEP SPACE ATLAS / STACKED PARALLAX</span>
+        </div>
+
+        <!-- Right-Edge Clickable 4-Plate Progress Dots -->
+        <nav class="dp-dots" aria-label="Jump to deep space plate">
+          <button type="button" class="dp-dot is-active" aria-label="Plate 01 Saturn"><span>01</span></button>
+          <button type="button" class="dp-dot" aria-label="Plate 02 Nebula"><span>02</span></button>
+          <button type="button" class="dp-dot" aria-label="Plate 03 Eclipse"><span>03</span></button>
+          <button type="button" class="dp-dot" aria-label="Plate 04 Galaxy"><span>04</span></button>
+        </nav>
+
+        <!-- Bottom Shared Parallax Depth Meter -->
+        <div class="dp-bottom">
+          <div class="dp-metrics">
+            <div class="dp-m"><span>PLATE</span><strong id="dpIdxVal">01 / 04</strong></div>
+            <div class="dp-m"><span>DISTANCE</span><strong id="dpDistVal">9.58 AU</strong></div>
+            <div class="dp-m dp-m-hot"><span>DEPTH</span><strong id="dpZVal">Z +0</strong></div>
+          </div>
+
+          <div class="dp-track">
+            <span class="dp-stage-lbl" id="dpStageLbl">SATURN · RING PLANE</span>
+            <div class="dp-rail"><span id="dpDepthFill"></span></div>
+          </div>
+
+          <a href="#cosmicScale" class="dp-end-link">06 · COSMIC SCALE ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 06 — COSMIC SCALE (1080p 3-CLIP SEAMLESS MEGA ZOOM)
+         Burj Khalifa -> Dubai -> Arabia -> Earth -> Moon -> Solar System ->
+         Oort Cloud -> Milky Way -> Local Group -> Cosmic Web -> CMB -> Void!
+         ============================================================ -->
+    <section class="cs-section" id="cosmicScale" aria-label="Cosmic Scale 3-clip seamless zoom from Burj Khalifa to the Void">
+      <div class="cs-pin" id="csPin">
+        <!-- Hidden source videos decoded lazily into lightweight RAM caches -->
+        <video id="csVid1" class="cs-vid-src" src="assets/scale-burj-earth.mp4" muted playsinline preload="metadata" aria-hidden="true"></video>
+        <video id="csVid2" class="cs-vid-src" src="assets/scale-earth-galaxy.mp4" muted playsinline preload="metadata" aria-hidden="true"></video>
+        <video id="csVid3" class="cs-vid-src" src="assets/scale-galaxy-void.mp4" muted playsinline preload="metadata" aria-hidden="true"></video>
+
+        <canvas class="cs-canvas" id="csCanvas" aria-hidden="true"></canvas>
+        <div class="cs-vignette" aria-hidden="true"></div>
+
+        <!-- Compact Left Editorial Heading & Live Scale Exponent Readout -->
+        <div class="cs-left">
+          <div class="cs-kicker">
+            <span class="cs-bar"></span>
+            <span>06 · POWERS OF TEN / DEEP ZOOM</span>
+          </div>
+
+          <h2 class="cs-title" aria-label="Cosmic Scale">
+            <span class="cst-solid">COSMIC</span>
+            <span class="cst-hollow">SCALE</span>
+          </h2>
+
+          <div class="cs-exp-row">
+            <div class="cs-exp-big" id="csExpVal">10<sup>2.9</sup><span>m</span></div>
+            <div class="cs-exp-sub">
+              <span id="csSpanHuman">828 METERS</span>
+              <small id="csLightTime">LIGHT · 2.8 μs</small>
+            </div>
+          </div>
+
+          <article class="cs-card" aria-live="polite">
+            <div class="csc-top">
+              <span class="csc-idx" id="csStageIdx">01 / 12</span>
+              <span class="csc-tag" id="csStageTag">DUBAI · SPIRE</span>
+            </div>
+            <h3 class="csc-title" id="csStageName">Burj Khalifa</h3>
+            <div class="csc-stat" id="csStageStat">HEIGHT 828 M · 163 FLOORS</div>
+            <p class="csc-desc" id="csStageDesc">
+              Humanity’s tallest illuminated spire piercing the Arabian night — the single point where our entire ascent out to the edge of space begins.
+            </p>
+          </article>
+        </div>
+
+        <!-- Tiny indexing badge while background RAM cache fills -->
+        <div class="cs-load-badge" id="csLoadBadge" aria-hidden="true">
+          <i class="pill-dot"></i>
+          <span>INDEXING 1080P ZOOM…</span>
+        </div>
+
+        <!-- Right Precision Vertical Logarithmic Decade Ruler -->
+        <div class="cs-ruler" aria-hidden="true">
+          <div class="csr-track">
+            <span class="csr-needle" id="csRulerNeedle"></span>
+            <span class="csr-tick" style="top:0%">∞ VOID</span>
+            <span class="csr-tick" style="top:15%">10²⁵</span>
+            <span class="csr-tick" style="top:38%">10²¹</span>
+            <span class="csr-tick" style="top:54%">10¹³</span>
+            <span class="csr-tick" style="top:67%">10⁷</span>
+            <span class="csr-tick" style="top:88%">10⁴</span>
+            <span class="csr-tick" style="top:100%">10³</span>
+          </div>
+        </div>
+
+        <!-- Bottom Interactive Logarithmic Scrubber & 9 Quick-Stops -->
+        <div class="cs-bottom">
+          <button type="button" class="cs-play-btn" id="csPlayBtn" aria-pressed="false" title="Toggle continuous zoom">
+            <span class="csp-icon" aria-hidden="true"></span>
+            <span id="csPlayLabel">AUTO-ZOOM</span>
+          </button>
+
+          <div
+            class="cs-slider"
+            id="csSlider"
+            role="slider"
+            tabindex="0"
+            aria-label="Scrub cosmic zoom from Burj Khalifa to the Void"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div class="css-ticks" aria-hidden="true"></div>
+            <div class="css-rail">
+              <span class="css-fill" id="csFill"></span>
+              <span class="css-thumb" id="csThumb"></span>
+            </div>
+            <div class="css-stops" id="csStops">
+              <button type="button" class="cs-stop is-active" data-p="0.00" style="left:0%">BURJ</button>
+              <button type="button" class="cs-stop" data-p="0.12" style="left:12%">DUBAI</button>
+              <button type="button" class="cs-stop" data-p="0.33" style="left:33%">EARTH</button>
+              <button type="button" class="cs-stop" data-p="0.46" style="left:46%">SOLAR</button>
+              <button type="button" class="cs-stop" data-p="0.54" style="left:54%">OORT</button>
+              <button type="button" class="cs-stop" data-p="0.62" style="left:62%">GALAXY</button>
+              <button type="button" class="cs-stop" data-p="0.72" style="left:72%">GROUP</button>
+              <button type="button" class="cs-stop" data-p="0.85" style="left:85%">WEB</button>
+              <button type="button" class="cs-stop" data-p="1.00" style="left:100%">VOID</button>
+            </div>
+          </div>
+
+          <a href="#resonance" class="cs-next-link">07 · RESONANCE ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 07 — ORBITAL RESONANCE (AWWWARDS FINALE)
+         Audio-reactive chromatic ferrofluid orb (quantum-orb.mp4 in GLSL)
+         + 64-bar radial spectrum + live playable 5-node Web Audio synth!
+         ============================================================ -->
+    <section class="res-section" id="resonance" aria-label="Orbital Resonance audio-reactive synthesizer finale">
+      <video
+        id="resVideo"
+        class="res-video-src"
+        src="assets/quantum-orb.mp4"
+        loop
+        muted
+        playsinline
+        preload="metadata"
+        aria-hidden="true"
+      ></video>
+
+      <canvas class="res-gl-canvas" id="resGlCanvas" aria-hidden="true"></canvas>
+      <canvas class="res-fx-canvas" id="resFxCanvas" aria-hidden="true"></canvas>
+
+      <!-- Top Sleek Heading w/ Iridescent Prism Hover Letters -->
+      <div class="res-head">
+        <div class="res-kicker">
+          <span class="res-k-line"></span>
+          <span>07 · MUSIC OF THE SPHERES / FINALE</span>
+          <span class="res-k-line r"></span>
+        </div>
+        <h2 class="res-title" id="resTitle" aria-label="Orbital Resonance">
+          <span class="rt-solid" data-split="res">ORBITAL</span>
+          <span class="rt-hollow" data-split="res">RESONANCE</span>
+        </h2>
+      </div>
+
+      <!-- Playable 5-Node Planetary Chord Synth + Align Crescendo -->
+      <div class="res-bottom">
+        <div class="res-stats">
+          <div class="rs-m"><span>FREQ</span><strong id="resFreqVal">73.4 HZ</strong></div>
+          <div class="rs-m"><span>ACTIVE</span><strong id="resChordVal">AMBIENT · D2</strong></div>
+          <div class="rs-m rs-hot"><span>GAIN</span><strong id="resDbVal">−42 dB</strong></div>
+        </div>
+
+        <div class="res-synth-center">
+          <canvas class="res-spec-canvas" id="resSpecCanvas" aria-hidden="true"></canvas>
+          <div class="res-keys" role="group" aria-label="Planetary harmonic synthesizer keys">
+            <button type="button" class="res-key" data-k="0"><i style="background:#b092ff"></i><span>Q · VOID</span></button>
+            <button type="button" class="res-key" data-k="1"><i style="background:#86d8f0"></i><span>W · ORBIT</span></button>
+            <button type="button" class="res-key" data-k="2"><i style="background:#7ef5dc"></i><span>E · EARTH</span></button>
+            <button type="button" class="res-key" data-k="3"><i style="background:#f2dfa8"></i><span>R · SATURN</span></button>
+            <button type="button" class="res-key" data-k="4"><i style="background:#ff9ec9"></i><span>T · PULSAR</span></button>
+          </div>
+        </div>
+
+        <button type="button" class="res-align-btn" id="resAlignBtn">
+          <span class="ra-dot" aria-hidden="true"></span>
+          <span>ALIGN RESONANCE</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Sleek Minimal Closing Footer -->
+    <footer class="site-footer" id="footerEnd">
+      <div class="sf-inner">
+        <span class="sf-kicker">OBSERVATORY FOLIO · EDITION II</span>
+        <h2 class="sf-title" id="sfTitle"><span>EARTH</span> <em>&amp;</em> <span class="sf-hollow">VOID</span></h2>
+        <p class="sf-meta">Observatory Folio · Edition II · Keys 1–7 chapters · Q–T synth · © <span id="sfYear">2026</span></p>
+        <a href="#hero" class="stub-btn">↑ RETURN TO EVENT HORIZON</a>
+      </div>
+    </footer>
+  </main>
+
+  <script src="js/hero-horizon.js"></script>
+  <script src="js/earth-terminator.js"></script>
+  <script src="js/black-hole.js"></script>
+  <script src="js/solar-system.js"></script>
+  <script src="js/deep-parallax.js"></script>
+  <script src="js/cosmic-scale.js"></script>
+  <script src="js/resonance-orb.js"></script>
+</body>
+</html>
