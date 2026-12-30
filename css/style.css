@@ -2990,6 +2990,81 @@ body.is-loading .t-hollow {
   color: var(--fg-dim);
 }
 
+/* Developer Credit (inside closing footer) */
+.sf-credit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 30px;
+  padding-top: 22px;
+  position: relative;
+}
+
+.sf-credit::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(360px, 70vw);
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgba(139, 110, 255, 0.55), rgba(134, 216, 240, 0.55), transparent);
+}
+
+.sfc-line {
+  width: clamp(22px, 4vw, 48px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(214, 204, 255, 0.5));
+}
+
+.sfc-line:last-child {
+  background: linear-gradient(90deg, rgba(214, 204, 255, 0.5), transparent);
+}
+
+.sfc-orb {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--violet);
+  box-shadow: 0 0 10px rgba(139, 110, 255, 0.95), 0 0 22px rgba(134, 216, 240, 0.45);
+}
+
+.sfc-label {
+  font-family: var(--font-mono);
+  font-size: 8.2px;
+  letter-spacing: 0.3em;
+  color: var(--fg-dim);
+}
+
+.sfc-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  /* Periodic gradient (starts and ends on lavender) so the shimmer loops seamlessly */
+  background: linear-gradient(90deg, var(--lavender) 0%, var(--cyan) 25%, var(--gold) 50%, var(--cyan) 75%, var(--lavender) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sfcShimmer 9s linear infinite;
+}
+
+@keyframes sfcShimmer {
+  from { background-position: 0% 50%; }
+  to { background-position: 200% 50%; }
+}
+
+@media (max-width: 520px) {
+  .sfc-line { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sfc-name { animation: none; }
+}
+
 /* ==========================================================================
    CHAPTER 05 STUB ANCHOR (legacy reusable stub classes)
    ========================================================================== */
